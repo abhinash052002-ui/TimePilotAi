@@ -25,9 +25,19 @@ type BackendResult = {
   weekly_total: number;
 };
 
-const API =
-  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+// Backend API configuration
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
 
+const API = (
+  configuredApiUrl ||
+  (import.meta.env.PROD ? "" : "http://127.0.0.1:8000")
+).replace(/\/+$/, "");
+
+if (import.meta.env.PROD && !API) {
+  throw new Error(
+    "VITE_API_URL is missing. Add your Render backend URL in Vercel Environment Variables and redeploy."
+  );
+}
 const weekdays = [
   "Monday",
   "Tuesday",
